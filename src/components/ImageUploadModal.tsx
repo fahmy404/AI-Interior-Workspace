@@ -34,23 +34,12 @@ export function ImageUploadModal({ onClose, imageToReplace }: ImageUploadModalPr
   };
 
   const handleUpload = async () => {
-    if (!file || !activeRoom || !activeProject) return;
-
-    if (!user) {
-      try {
-        await signIn();
-      } catch (err) {
-        console.error("Failed to sign in:", err);
-        alert("You must be logged in to upload images.");
-        return;
-      }
+    console.log("handleUpload triggered", { file, activeRoom, activeProject });
+    if (!file || !activeRoom || !activeProject) {
+      console.warn("Missing required data for upload", { file, activeRoom, activeProject });
+      alert("Missing data: Ensure a project and room are selected.");
+      return;
     }
-
-    // Diagnostics requested by user
-    import('../lib/firebase').then(({ storage }) => {
-      console.log("Diagnostics: Current User:", user?.uid);
-      console.log("Diagnostics: storageBucket from initialized app:", storage.app.options.storageBucket);
-    });
 
     setIsUploading(true);
     

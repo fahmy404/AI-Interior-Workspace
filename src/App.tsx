@@ -15,7 +15,8 @@ import {
   ChevronRight,
   Wand2,
   Plus,
-  X
+  X,
+  LogOut
 } from 'lucide-react';
 import { useAppContext } from './context/AppContext';
 import { updateRoom } from './lib/db';
@@ -131,22 +132,8 @@ export default function App() {
     return <div className="flex h-screen w-full bg-[#0A0A0B] items-center justify-center text-zinc-500 font-mono text-sm uppercase tracking-widest">Initializing Core Systems...</div>;
   }
 
-  if (!user) {
-    return (
-      <div className="flex flex-col h-screen w-full bg-[#0A0A0B] items-center justify-center text-[#E4E4E7]">
-        <div className="w-16 h-16 bg-orange-600 rounded-xl flex items-center justify-center font-bold text-white shadow-[0_0_20px_rgba(234,88,12,0.4)] mb-8 text-2xl">
-          AI
-        </div>
-        <h1 className="text-2xl font-bold uppercase tracking-widest mb-2">AI Interior Workspace</h1>
-        <p className="text-zinc-500 mb-8 text-sm">Professional Workflow Engine</p>
-        <button 
-          onClick={() => signIn()}
-          className="px-8 py-3 bg-white text-black font-bold uppercase tracking-widest text-xs rounded hover:bg-zinc-200 transition-colors"
-        >
-          Sign in with Google
-        </button>
-      </div>
-    );
+  if (isLoading) {
+    return <div className="flex h-screen w-full bg-[#0A0A0B] items-center justify-center text-zinc-500 font-mono text-sm uppercase tracking-widest">Initializing Core Systems...</div>;
   }
 
   return (
@@ -276,7 +263,7 @@ export default function App() {
               ))}
               
               {/* Upload Button Slot */}
-              {(!activeRoom?.images || activeRoom.images.length < 8) && (
+              {activeRoom && (!activeRoom.images || activeRoom.images.length < 8) && (
                 <div 
                   onClick={openNewImageUpload}
                   className="aspect-square bg-zinc-800/30 rounded-lg border border-dashed border-[#3F3F46] hover:border-orange-500/50 hover:bg-orange-500/5 transition-all flex flex-col items-center justify-center cursor-pointer text-zinc-500 hover:text-orange-400 group"
@@ -324,7 +311,16 @@ export default function App() {
               {activeRoom?.images && activeRoom.activeImageIndex !== undefined && activeRoom.images[activeRoom.activeImageIndex] ? (
                 <img src={activeRoom.images[activeRoom.activeImageIndex]} alt="Main View" className="w-full h-full object-cover opacity-50" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-zinc-600 uppercase tracking-widest text-xs font-bold border-2 border-dashed border-[#27272A] rounded-xl m-2 opacity-50">No Image Uploaded</div>
+                <div className="w-full h-full flex flex-col items-center justify-center text-zinc-600 border-2 border-dashed border-[#27272A] rounded-xl m-2 opacity-50">
+                  <div className="uppercase tracking-widest text-xs font-bold mb-2">
+                    {activeRoom ? 'No Image Uploaded' : 'No Room Selected'}
+                  </div>
+                  {!activeRoom && (
+                    <div className="text-[10px] uppercase font-bold tracking-widest text-orange-500/80">
+                      Please select or create a project & room from the sidebar first.
+                    </div>
+                  )}
+                </div>
               )}
             </div>
             

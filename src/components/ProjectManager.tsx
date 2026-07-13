@@ -81,7 +81,7 @@ export function ProjectManager({ onClose }: ProjectManagerProps) {
       } else {
         const newProj = await createProject({
           id: crypto.randomUUID(),
-          ownerId: user.uid,
+          ownerId: user.id,
           ...data
         });
         setActiveProject(newProj);
