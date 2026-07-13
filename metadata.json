@@ -1,0 +1,6 @@
+{
+  "name": "AI Interior Workspace",
+  "description": "Professional AI-driven interior design application with strict geometry preservation and spatial consistency for finishing companies and architects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

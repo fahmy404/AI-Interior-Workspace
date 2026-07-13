@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // PROJECT VALIDATION
+    function isValidProject(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() <= 100
+        && data.status in ['active', 'archived']
+        && data.createdAt is number
+        && data.updatedAt is number
+        && (data.keys().hasAll(['clientName']) == false || (data.clientName is string && data.clientName.size() <= 100))
+        && (data.keys().hasAll(['phoneNumber']) == false || (data.phoneNumber is string && data.phoneNumber.size() <= 50))
+        && (data.keys().hasAll(['address']) == false || (data.address is string && data.address.size() <= 200))
+        && (data.keys().hasAll(['unitType']) == false || (data.unitType is string && data.unitType.size() <= 50))
+        && (data.keys().hasAll(['notes']) == false || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(projectId) && isValidProject(incoming()) && incoming().createdAt == request.time.toMillis() && incoming().updatedAt == request.time.toMillis();
+      allow update: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid && isValidProject(incoming()) && incoming().updatedAt == request.time.toMillis() && incoming().createdAt == existing().createdAt && incoming().ownerId == existing().ownerId;
+      allow delete: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+
+    // ROOM VALIDATION
+    function isValidRoom(data) {
+      return data.keys().hasAll(['projectId', 'name', 'type', 'status', 'createdAt', 'updatedAt'])
+        && data.projectId is string && data.projectId.size() <= 128
+        && data.name is string && data.name.size() <= 100
+        && data.type is string && data.type.size() <= 50
+        && data.status in ['active', 'archived']
+        && data.createdAt is number
+        && data.updatedAt is number
+        && (data.keys().hasAll(['notes']) == false || (data.notes is string && data.notes.size() <= 1000))
+        && (data.keys().hasAll(['floorArea']) == false || data.floorArea is number)
+        && (data.keys().hasAll(['ceilingHeight']) == false || data.ceilingHeight is number)
+        && (data.keys().hasAll(['style']) == false || (data.style is string && data.style.size() <= 50))
+        && (data.keys().hasAll(['flooring']) == false || (data.flooring is string && data.flooring.size() <= 50))
+        && (data.keys().hasAll(['lighting']) == false || (data.lighting is string && data.lighting.size() <= 50))
+        && (data.keys().hasAll(['budget']) == false || (data.budget is string && data.budget.size() <= 50))
+        && (data.keys().hasAll(['geometryLock']) == false || data.geometryLock is bool)
+        && (data.keys().hasAll(['contextualFilling']) == false || data.contextualFilling is bool)
+        && (data.keys().hasAll(['images']) == false || data.images is list)
+        && (data.keys().hasAll(['activeImageIndex']) == false || data.activeImageIndex is number)
+        && (data.keys().hasAll(['analysis']) == false || data.analysis is map);
+    }
+
+    function isProjectOwner(projectId) {
+      return exists(/databases/$(database)/documents/projects/$(projectId))
+        && get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid;
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId) && isProjectOwner(existing().projectId);
+      allow list: if isSignedIn() && isProjectOwner(resource.data.projectId);
+      allow create: if isSignedIn() && isValidId(roomId) && isValidRoom(incoming()) && isProjectOwner(incoming().projectId) && incoming().createdAt == request.time.toMillis() && incoming().updatedAt == request.time.toMillis();
+      allow update: if isSignedIn() && isValidId(roomId) && isProjectOwner(existing().projectId) && isValidRoom(incoming()) && incoming().projectId == existing().projectId && incoming().updatedAt == request.time.toMillis() && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isValidId(roomId) && isProjectOwner(existing().projectId);
+    }
+  }
+}

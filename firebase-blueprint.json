@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "An interior design project.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this project",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the project",
+          "maxLength": 100
+        },
+        "clientName": {
+          "type": "string",
+          "description": "The name of the client",
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the project",
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the project",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when the project was created"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when the project was last updated"
+        }
+      },
+      "required": ["ownerId", "name", "createdAt", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "A room inside a project.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "The ID of the project this room belongs to",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the room",
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of the room (e.g. Reception, Bedroom)",
+          "maxLength": 50
+        },
+        "floorArea": {
+          "type": "number",
+          "description": "The floor area in square meters"
+        },
+        "ceilingHeight": {
+          "type": "number",
+          "description": "The ceiling height in meters"
+        },
+        "style": {
+          "type": "string",
+          "description": "The selected interior style",
+          "maxLength": 50
+        },
+        "flooring": {
+          "type": "string",
+          "description": "The selected flooring material",
+          "maxLength": 50
+        },
+        "lighting": {
+          "type": "string",
+          "description": "The selected lighting setup",
+          "maxLength": 50
+        },
+        "budget": {
+          "type": "string",
+          "description": "The selected budget tier",
+          "maxLength": 50
+        },
+        "geometryLock": {
+          "type": "boolean",
+          "description": "Whether geometry lock is active"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when the room was created"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when the room was last updated"
+        }
+      },
+      "required": ["projectId", "name", "type", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Stores user projects."
+    },
+    "rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Stores rooms belonging to projects."
+    }
+  }
+}
